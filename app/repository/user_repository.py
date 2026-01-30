@@ -1,6 +1,6 @@
 from typing import Optional 
 from app.repository.models import UserInDB
-
+from app.security.auth import get_password_hash
 
 
 class UserRepository:
@@ -34,3 +34,52 @@ class UserRepository:
             disabled=False
          )
       }
+        
+    def get_user_by_username(self, username: str) -> Optional[UserInDB]:
+        """
+        Получает пользователя по имени.
+        
+        Args:
+            username: Имя пользователя
+            
+        Returns:
+            Объект пользователя или None если не найден
+        """
+
+        return self._users.get(username)
+    
+    def create_user(self, user: UserInDB) -> UserInDB:
+        """
+        Создает нового пользователя.
+        
+        Args:
+            user: Данные пользователя
+            
+        Returns:
+            Созданный пользователь
+            
+        Raises:
+            ValueError: Если пользователь с таким username уже существует
+        """
+        if user.username in self._users:
+            raise ValueError(f"User {user.username} already exists")
+        
+        self._users[user.username] = user 
+        return user 
+
+    def user_exists(self, username: str) -> bool:
+      
+        """
+        Проверяет существование пользователя.
+        
+        Args:
+            username: Имя пользователя
+            
+        Returns:
+            True если пользователь существует
+        """
+        return username in self._users
+
+user_repository = UserRepository()
+
+
